@@ -1,7 +1,7 @@
 class Aka < Formula
   desc "Local-first security control plane for AI coding agents"
   homepage "https://github.com/akasecurity/ai-tc"
-  version "0.9.25"
+  version "0.9.26"
   license "Apache-2.0"
 
   livecheck do
@@ -12,19 +12,19 @@ class Aka < Formula
 
   on_macos do
     depends_on arch: :arm64
-    url "https://github.com/akasecurity/ai-tc/releases/download/bin-v0.9.25/aka-0.9.25-darwin-arm64.tar.gz"
-    sha256 "f431a3cb7b66961cffb003912c9495d623e75ed6de8924f37e17988d93e692f3"
+    url "https://github.com/akasecurity/ai-tc/releases/download/bin-v0.9.26/aka-0.9.26-darwin-arm64.tar.gz"
+    sha256 "2e3719a9eb622ac2dcee41f433f7e6feb60600f2a9b31e7a66cef0e84731e8e8"
   end
 
   on_linux do
     on_arm do
       depends_on arch: :arm64
-      url "https://github.com/akasecurity/ai-tc/releases/download/bin-v0.9.25/aka-0.9.25-linux-arm64.tar.gz"
-      sha256 "1b0b489764d906d3fdf0bb8ae4b37668b654d930c7f43a3a8cbd26670ba22b0c"
+      url "https://github.com/akasecurity/ai-tc/releases/download/bin-v0.9.26/aka-0.9.26-linux-arm64.tar.gz"
+      sha256 "4a9c6b58133fed0f4ff88f52805a83edc60c2b9af86e008a29d462c9b44e8d4e"
     end
     on_intel do
-      url "https://github.com/akasecurity/ai-tc/releases/download/bin-v0.9.25/aka-0.9.25-linux-x64.tar.gz"
-      sha256 "b8eb14c9627e882d52aa0e0874367dd822cd07d65a48772eda42b83b1bbec991"
+      url "https://github.com/akasecurity/ai-tc/releases/download/bin-v0.9.26/aka-0.9.26-linux-x64.tar.gz"
+      sha256 "064354ab74ae8999d81fa93d6deb1e0bb5d51cfe6ee7a7fef7de612be06dfa22"
     end
   end
 
