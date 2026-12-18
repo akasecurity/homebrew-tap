@@ -7,6 +7,7 @@ brew tap akasecurity/tap
 brew install akasecurity/tap/aka
 brew install akasecurity/tap/aka-claude-tools
 brew install akasecurity/tap/preflight
+brew install akasecurity/tap/oupdate
 ```
 
 ## Formulae
@@ -22,8 +23,13 @@ brew install akasecurity/tap/preflight
 - **[preflight](https://github.com/akasecurity/preflight-skills)** — an independent multi-model
   review crew for coding agents: two blind cross-family reads plus an independent judge. Report-only.
   Needs `node`.
+- **[oupdate](https://github.com/akasecurity/oUpdate)** — keeps a Mac's Homebrew formulae and casks
+  and global npm packages up to date, putting each update through its checks first; a model reads
+  npm global packages and formulae from third-party taps before they land. Needs `bun`. Run
+  `oupdate setup` once to choose the reviewing model and where its key is kept, and
+  `oupdate host --apply --dry-run` to see what a run would do.
 
-`aka-claude-tools` and `preflight` install from each project's tagged source tarball — no npm
+`aka-claude-tools`, `preflight` and `oupdate` install from each project's tagged source tarball — no npm
 required. `aka` installs the prebuilt archive its release publishes, and its formula is written by
 that release: every `bin-v*` release of [ai-tc](https://github.com/akasecurity/ai-tc) renders
 `Formula/aka.rb` from its own checksums and commits it here. For in-agent plugin installs, use the
