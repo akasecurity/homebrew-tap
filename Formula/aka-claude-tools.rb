@@ -1,8 +1,8 @@
 class AkaClaudeTools < Formula
   desc "Security defaults for Claude Code: locked credentials, guarded egress"
   homepage "https://akasecurity.io"
-  url "https://github.com/akasecurity/aka-claude-tools/archive/refs/tags/v0.6.2.tar.gz"
-  sha256 "f3206ba25d3a8990bf420f3160dff3b0d3af4a4e8e87adcc7caf701ef5048726"
+  url "https://github.com/akasecurity/aka-claude-tools/archive/refs/tags/v0.7.0.tar.gz"
+  sha256 "3626f6912d6cb55022529586259a24363fee1116a3c1dd0f3ee6f35677b07d92"
   license "MIT"
 
   depends_on "bun"
