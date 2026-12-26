@@ -17,9 +17,8 @@ brew install akasecurity/tap/oupdate
   runtime, so no Node.js is needed. Apple-silicon macOS and Linux (x64, arm64); on an Intel Mac,
   use `npm install -g @akasecurity/cli` (Node.js 24+) instead. Run `aka init` after installing, and
   `brew upgrade aka` to update.
-- **[aka-claude-tools](https://github.com/akasecurity/aka-claude-tools)** — the security defaults Claude
-  Code doesn't ship with: clean context, locked-down credentials, guarded egress, on an isolated
-  profile. Needs `jq` + `bun`.
+- **[aka-claude-tools](https://github.com/akasecurity/aka-claude-tools)** — guards for Claude Code, plus a hardened baseline:
+  clean context, locked credentials, guarded egress. Needs `jq` + `bun`.
 - **[preflight](https://github.com/akasecurity/preflight-skills)** — an independent multi-model
   review crew for coding agents: two blind cross-family reads plus an independent judge. Report-only.
   Needs `node`.
@@ -28,6 +27,10 @@ brew install akasecurity/tap/oupdate
   npm global packages and formulae from third-party taps before they land. Needs `bun`. Run
   `oupdate setup` once to choose the reviewing model and where its key is kept, and
   `oupdate host --apply --dry-run` to see what a run would do.
+
+The other AKA tool kits are not in this tap. Each installs from its own repository:
+[aka-codex-tools](https://github.com/akasecurity/aka-codex-tools), [aka-agy-tools](https://github.com/akasecurity/aka-agy-tools),
+[aka-pi-tools](https://github.com/akasecurity/aka-pi-tools) and [aka-opencode-tools](https://github.com/akasecurity/aka-opencode-tools).
 
 `aka-claude-tools`, `preflight` and `oupdate` install from each project's tagged source tarball — no npm
 required. `aka` installs the prebuilt archive its release publishes, and its formula is written by
