@@ -17,7 +17,7 @@ brew install akasecurity/tap/oupdate
   runtime, so no Node.js is needed. Apple-silicon macOS and Linux (x64, arm64); on an Intel Mac,
   use `npm install -g @akasecurity/cli` (Node.js 24+) instead. Run `aka init` after installing, and
   `brew upgrade aka` to update.
-- **[aka-claude-tools](https://github.com/akasecurity/claude-tools)** — the security defaults Claude
+- **[aka-claude-tools](https://github.com/akasecurity/aka-claude-tools)** — the security defaults Claude
   Code doesn't ship with: clean context, locked-down credentials, guarded egress, on an isolated
   profile. Needs `jq` + `bun`.
 - **[preflight](https://github.com/akasecurity/preflight-skills)** — an independent multi-model
