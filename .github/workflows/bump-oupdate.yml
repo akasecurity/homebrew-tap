@@ -1,0 +1,91 @@
+name: bump oupdate
+
+# Opens a pull request that moves Formula/oupdate.rb to the latest oUpdate release.
+# It never merges. Uses no third-party actions and no secret beyond the job token.
+"on":
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: bump-oupdate
+
+jobs:
+  # Runs the released code, so it holds a read-only token.
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.new.outputs.tag }}
+      sha: ${{ steps.new.outputs.sha }}
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - id: new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone -q --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" tap
+          tag=$(gh release view --repo akasecurity/oUpdate --json tagName --jq .tagName)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "unexpected tag name"; exit 1; }
+          now=$(sed -n 's#^  url ".*/tags/\(v[0-9.]*\)\.tar\.gz"$#\1#p' tap/Formula/oupdate.rb)
+          [[ "$now" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "formula url not understood"; exit 1; }
+          newest=$(printf '%s\n%s\n' "${now#v}" "${tag#v}" | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
+          if [ "$tag" = "$now" ] || [ "v$newest" != "$tag" ]; then echo "formula is at $now, latest is $tag: nothing to do"; exit 0; fi
+          if git -C tap ls-remote --exit-code --heads origin "oupdate-$tag" >/dev/null; then
+            prs=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "oupdate-$tag" --state all --json number --jq length)
+            [ "$prs" != 0 ] || { echo "branch oupdate-$tag exists with no pull request: open one by hand or delete the branch"; exit 1; }
+            echo "oupdate-$tag already has a pull request: nothing to do"; exit 0
+          fi
+          curl -fsSL --retry 3 --max-time 120 -o archive.tar.gz "https://github.com/akasecurity/oUpdate/archive/refs/tags/$tag.tar.gz"
+          sha=$(shasum -a 256 archive.tar.gz | cut -d' ' -f1)
+          sed -i.bak -e "s#^  url \".*\"#  url \"https://github.com/akasecurity/oUpdate/archive/refs/tags/$tag.tar.gz\"#" -e "s#^  sha256 \".*\"#  sha256 \"$sha\"#" tap/Formula/oupdate.rb
+          rm tap/Formula/oupdate.rb.bak
+          [ "$(git -C tap diff --numstat)" = "$(printf '2\t2\tFormula/oupdate.rb')" ] || { echo "unexpected diff"; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: install and test the new formula
+        if: steps.new.outputs.tag != ''
+        run: |
+          set -euo pipefail
+          brew tap-new --no-git local/check
+          cp tap/Formula/oupdate.rb "$(brew --repository local/check)/Formula/"
+          if brew commands | grep -qx trust; then brew trust local/check; fi
+          brew install --build-from-source local/check/oupdate
+          brew test local/check/oupdate
+
+  # Holds the write token and runs no released code.
+  open:
+    needs: check
+    if: needs.check.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.check.outputs.tag }}
+          SHA: ${{ needs.check.outputs.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          [[ "$SHA" =~ ^[0-9a-f]{64}$ ]] || exit 1
+          git clone -q --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" tap
+          cd tap
+          sed -i -e "s#^  url \".*\"#  url \"https://github.com/akasecurity/oUpdate/archive/refs/tags/$TAG.tar.gz\"#" -e "s#^  sha256 \".*\"#  sha256 \"$SHA\"#" Formula/oupdate.rb
+          [ "$(git diff --numstat)" = "$(printf '2\t2\tFormula/oupdate.rb')" ]
+          git checkout -q -b "oupdate-$TAG"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -am "oupdate ${TAG#v}"
+          gh auth setup-git
+          git push -q origin "oupdate-$TAG"
+          # A branch left without its pull request would be skipped by later runs, so take it back.
+          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "oupdate-$TAG" --title "oupdate ${TAG#v}" \
+            --body "The formula install and test passed in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID before this pull request was opened. It starts no checks of its own. Read the diff and merge by hand." \
+            || { git push -q origin --delete "oupdate-$TAG"; exit 1; }
