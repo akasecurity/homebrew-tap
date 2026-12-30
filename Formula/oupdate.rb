@@ -1,8 +1,8 @@
 class Oupdate < Formula
   desc "Reviews each package update before it lands, then applies it"
   homepage "https://github.com/akasecurity/oUpdate"
-  url "https://github.com/akasecurity/oUpdate/archive/refs/tags/v0.2.46.tar.gz"
-  sha256 "fd46795d3e90df310f49bd1b35933b639008d68b0e7f4d8e130986f3819bb891"
+  url "https://github.com/akasecurity/oUpdate/archive/refs/tags/v0.2.47.tar.gz"
+  sha256 "075302e187b4b3d13a9b27f89f3dcfa09c6a9d3e02148b78f951959d6b9b5ba0"
   license "MIT"
 
   depends_on "bun"
