@@ -1,8 +1,8 @@
 class Preflight < Formula
   desc "Independent multi-model review crew for coding agents — report-only"
   homepage "https://akasecurity.io"
-  url "https://github.com/akasecurity/preflight-skills/archive/refs/tags/v0.4.1.tar.gz"
-  sha256 "b67bb7e4c6d46e6d219af7885ad5bc3a748d4ea938604ddd25ebbe335978ffe8"
+  url "https://github.com/akasecurity/preflight-skills/archive/refs/tags/v0.4.2.tar.gz"
+  sha256 "eec873600a05ef9212d93e1c273708dd6618c8b0f2a4b1db60953d87102449e5"
   license "MIT"
 
   depends_on "node"
